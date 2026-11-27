@@ -21,9 +21,9 @@ BLOCK_HEIGHT = 40
 BLOCK_GX = 4
 BLOCK_GY = 4
 
-JUMP_DURATION = 0.42
-JUMP_PEAK_EXTRA = 28.0
-MAX_STEP_UP = BLOCK_HEIGHT
+JUMP_DURATION = 0.42     # Duración del salto en segundos
+JUMP_PEAK_EXTRA = 28.0   # Altura extra por encima del punto más alto entre inicio y fin
+MAX_STEP_UP = BLOCK_HEIGHT # Máxima diferencia de altura que puede subir un salto
 
 
 def make_tile_texture(width: int, height: int, fill_rgba, border_rgba) -> arcade.Texture:
