@@ -99,14 +99,14 @@ def build_directional_textures(diameter: int = 26) -> dict[tuple[int, int], arca
         draw.polygon([tip, wing1, wing2], fill=(255, 230, 90, 255))
         return img
 
-    # Base para Q'P' (+1, 0): puntero hacia la derecha y ligeramente abajo
+    # Base para 'P' (0, -1): puntero hacia la derecha y ligeramente abajo
     base_xp = make_base(dx_sign=1, dy_sign=1, y_shift=2)
-    # Espejo horizontal para A (-1, 0): puntero hacia la izquierda
+    # Espejo horizontal para 'A' (-1, 0): puntero hacia la izquierda
     base_xm = ImageOps.mirror(base_xp)
 
-    # Base para O (0, +1): puntero hacia abajo-izquierda, desplazado arriba en Y
+    # Base para 'O' (0, +1): puntero hacia abajo-izquierda, desplazado arriba en Y
     base_yp = make_base(dx_sign=-1, dy_sign=1, y_shift=-3)
-    # Espejo horizontal para P (0, -1): puntero hacia abajo-derecha, desplazado arriba en Y
+    # Espejo horizontal para 'Q' (+1, 0): puntero hacia abajo-derecha, desplazado arriba en Y
     base_ym = ImageOps.mirror(base_yp)
 
     return {
