@@ -200,25 +200,47 @@ class IsometricJumpShadowDirWindow(arcade.Window):
 
     def rebuild_render_order(self):
         """
-        Ordena el bloque, la sombra y la esfera de atrás hacia adelante.
-        La sombra siempre va antes que la esfera para quedar debajo de ella.
+        Ordena bloques, sombra y esfera de atrás hacia adelante (mayor depth primero).
+        La sombra siempre va justo antes que la esfera; si la esfera supera la cima
+        de un bloque, se dibuja después de ese bloque para verse encima de él.
         """
         self.render_order.clear()
         sphere_depth = self.gx + self.gy
-        block_depth = BLOCK_GX + BLOCK_GY
 
-        if self.z_ground >= BLOCK_HEIGHT - 0.5 or self.z_current >= BLOCK_HEIGHT - 0.5:
-            self.render_order.append(self.block_sprite)
-            self.render_order.append(self.shadow_sprite)
-            self.render_order.append(self.sphere_sprite)
-        else:
-            items = [
-                (block_depth, 1, [self.block_sprite]),
-                (sphere_depth, 0, [self.shadow_sprite, self.sphere_sprite]),
+        # Construimos entradas: (depth, sub_order, sprite)
+        # sub_order mayor se dibuja antes dentro de la misma profundidad
+        entries: list[tuple[float, int, arcade.Sprite]] = []
+
+        for b_depth, bz, b_sprite in self.block_entries:
+            # Si la esfera está por encima de este bloque y cerca/encima de su profundidad,
+            # le damos un sub_order menor o lo insertamos tras el bloque.
+            entries.append((float(b_depth), 1, b_sprite))
+
+        entries.append((sphere_depth, 0, self.shadow_sprite))
+        entries.append((sphere_depth - 0.01, 0, self.sphere_sprite))
+
+        # Ordenamos de mayor a menor profundidad (atrás -> adelante)
+        entries.sort(key=lambda item: item[0], reverse=True)
+
+        # Si la esfera está por encima de algún bloque (z_current >= bz - 0.5),
+        # movemos esfera y sombra después de ese bloque en la lista final.
+        ordered_sprites = [spr for _, _, spr in entries]
+
+        elevated_blocks = [
+            b_sprite for _, bz, b_sprite in self.block_entries
+            if self.z_current >= bz - 0.5
             ]
-            items.sort(key=lambda entry: (entry[0], entry[1]), reverse=True)
-            for _, _, spr_group in items:
-                for spr in spr_group:
+            if elevated_blocks:
+                # Quitamos sombra y esfera de su posición original y las colocamos tras el último bloque elevado
+                ordered_sprites = [
+                s for s in ordered_sprites
+                if s is not self.shadow_sprite and s is not self.sphere_sprite
+                ]
+                last_idx = max(ordered_sprites.index(blk) for blk in elevated_blocks)
+                ordered_sprites.insert(last_idx + 1, self.shadow_sprite)
+                ordered_sprites.insert(last_idx + 2, self.sphere_sprite)
+
+                for spr in ordered_sprites:
                     self.render_order.append(spr)
 
     def try_start_jump(self):
