@@ -144,13 +144,13 @@ class IsometricJumpShadowDirWindow(arcade.Window):
             if bz not in self.block_textures:
                 self.block_textures[bz] = make_elevated_block_texture(TILE_W, TILE_H, int(bz))
 
-        bx, by = self.grid_to_screen(bgx, bgy)
-        sprite = arcade.Sprite(self.block_textures[bz])
-        sprite.center_x = bx
-        sprite.center_y = by + (bz / 2.0)
+            bx, by = self.grid_to_screen(bgx, bgy)
+            sprite = arcade.Sprite(self.block_textures[bz])
+            sprite.center_x = bx
+            sprite.center_y = by + (bz / 2.0)
 
-        depth = bgx + bgy
-        self.block_entries.append((depth, bz, sprite))
+            depth = bgx + bgy
+            self.block_entries.append((depth, bz, sprite))
 
         self.jump_data = None
         self.status_msg = "Listo: usa Q/A/O/P para orientar/mover y ESPACIO para saltar."
