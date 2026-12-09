@@ -24,7 +24,7 @@ BLOCK_GY = 4
 JUMP_DURATION = 0.42
 JUMP_PEAK_EXTRA = 28.0
 MAX_STEP_UP = BLOCK_HEIGHT
- STEP_Z = 40.0  # Altura de un solo escalón; no se permite subir >= 2 * STEP_Z de golpe
+STEP_Z = 40.0  # Altura de un solo escalón; no se permite subir >= 2 * STEP_Z de golpe
 
 # Mapa de elevaciones: (gx, gy) -> altura Z en píxeles
 ELEVATION_MAP: dict[tuple[int, int], float] = {
@@ -249,19 +249,19 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         elevated_blocks = [
             b_sprite for _, bz, b_sprite in self.block_entries
             if self.z_current >= bz - 0.5
-            ]
-            if elevated_blocks:
-                # Quitamos sombra y esfera de su posición original y las colocamos tras el último bloque elevado
-                ordered_sprites = [
-                s for s in ordered_sprites
+        ]
+        if elevated_blocks:
+            # Quitamos sombra y esfera de su posición original y las colocamos tras el último bloque elevado
+            ordered_sprites = [
+            s for s in ordered_sprites
                 if s is not self.shadow_sprite and s is not self.sphere_sprite
-                ]
-                last_idx = max(ordered_sprites.index(blk) for blk in elevated_blocks)
-                ordered_sprites.insert(last_idx + 1, self.shadow_sprite)
-                ordered_sprites.insert(last_idx + 2, self.sphere_sprite)
+            ]
+            last_idx = max(ordered_sprites.index(blk) for blk in elevated_blocks)
+            ordered_sprites.insert(last_idx + 1, self.shadow_sprite)
+            ordered_sprites.insert(last_idx + 2, self.sphere_sprite)
 
-                for spr in ordered_sprites:
-                    self.render_order.append(spr)
+        for spr in ordered_sprites:
+                self.render_order.append(spr)
 
     def try_start_jump(self):
         """Inicia un salto de 1 casilla en la última dirección pulsada si es válido."""
