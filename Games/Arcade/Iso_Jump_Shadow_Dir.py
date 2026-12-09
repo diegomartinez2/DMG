@@ -24,7 +24,13 @@ BLOCK_GY = 4
 JUMP_DURATION = 0.42
 JUMP_PEAK_EXTRA = 28.0
 MAX_STEP_UP = BLOCK_HEIGHT
+ STEP_Z = 40.0  # Altura de un solo escalón; no se permite subir >= 2 * STEP_Z de golpe
 
+# Mapa de elevaciones: (gx, gy) -> altura Z en píxeles
+ELEVATION_MAP: dict[tuple[int, int], float] = {
+    (4, 4): STEP_Z * 1,       # Primer bloque: 1 escalón (40 px)
+    (3, 4): STEP_Z * 2,       # Segundo bloque: 2 escalones (80 px)
+}
 
 def make_tile_texture(width: int, height: int, fill_rgba, border_rgba) -> arcade.Texture:
     """Genera en memoria la textura de un rombo isométrico."""
@@ -131,6 +137,21 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         self.z_current = 0.0
         self.last_dir = (-1, 0)
 
+        self.block_textures: dict[float, arcade.Texture] = {}
+        self.block_entries: list[tuple[int, float, arcade.Sprite]] = []
+
+        for (bgx, bgy), bz in ELEVATION_MAP.items():
+            if bz not in self.block_textures:
+                self.block_textures[bz] = make_elevated_block_texture(TILE_W, TILE_H, int(bz))
+
+        bx, by = self.grid_to_screen(bgx, bgy)
+        sprite = arcade.Sprite(self.block_textures[bz])
+        sprite.center_x = bx
+        sprite.center_y = by + (bz / 2.0)
+
+        depth = bgx + bgy
+        self.block_entries.append((depth, bz, sprite))
+
         self.jump_data = None
         self.status_msg = "Listo: usa Q/A/O/P para orientar/mover y ESPACIO para saltar."
 
@@ -168,10 +189,9 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         self.rebuild_render_order()
 
     def cell_elevation(self, gx: float, gy: float) -> float:
-        """Devuelve la altura Z del suelo/superficie en la casilla (gx, gy)."""
-        if int(round(gx)) == BLOCK_GX and int(round(gy)) == BLOCK_GY:
-            return float(BLOCK_HEIGHT)
-        return 0.0
+        """Devuelve la altura Z de apoyo en la casilla (gx, gy), o 0.0 si es suelo base."""
+        key = (int(round(gx)), int(round(gy)))
+        return ELEVATION_MAP.get(key, 0.0)
 
     def grid_to_screen(self, gx: float, gy: float, z_height: float = 0.0):
         """Convierte coordenadas lógicas (gx, gy) y altura z a coordenadas de pantalla."""
@@ -251,7 +271,17 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         dx, dy = self.last_dir
         start_gx, start_gy = self.gx, self.gy
         end_gx, end_gy = start_gx + dx, start_gy + dy
+        z_start = self.cell_elevation(start_gx, start_gy)
+        z_end = self.cell_elevation(end_gx, end_gy)
+        delta_z = z_end - z_start
 
+        # Solo se permite subir como máximo un escalón (STEP_Z) por salto
+        if delta_z > STEP_Z + 1e-6:
+            self.status_msg = (
+                f"Desnivel demasiado alto ({int(delta_z)} px > {int(STEP_Z)} px): "
+                "solo puedes subir una altura cada vez."
+            )
+            return
         if not (0 <= end_gx < GRID_SIZE and 0 <= end_gy < GRID_SIZE):
             self.status_msg = "Fuera del tablero: no puedes saltar ahí."
             return
