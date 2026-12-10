@@ -292,6 +292,9 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         if z_end - z_start > MAX_STEP_UP:
             self.status_msg = "Demasiado alto para saltar de una vez."
             return
+        if z_end - z_start < -MAX_STEP_UP:
+            self.status_msg = "Demasiado alto para saltar de una vez."
+            return
 
         delta_z = z_end - z_start
         amp = JUMP_PEAK_EXTRA + max(0.0, delta_z)
