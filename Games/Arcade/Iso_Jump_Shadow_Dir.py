@@ -131,11 +131,15 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         self.origin_x = SCREEN_WIDTH // 2
         self.origin_y = 130
 
-        self.gx = 5.0
-        self.gy = 4.0
-        self.z_ground = 0.0
-        self.z_current = 0.0
+        self.start_gx = 5.0
+        self.start_gy = 4.0
+        self.gx = self.start_gx
+        self.gy = self.start_gy
+        self.z_ground = self.cell_elevation(self.gx, self.gy)
+        self.z_current = self.z_ground
         self.last_dir = (-1, 0)
+        self.game_over = False
+
 
         self.block_textures: dict[float, arcade.Texture] = {}
         self.block_entries: list[tuple[int, float, arcade.Sprite]] = []
@@ -299,7 +303,11 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         delta_z = z_end - z_start
         amp = JUMP_PEAK_EXTRA + max(0.0, delta_z)
 
-        if delta_z > 0:
+        lethal_fall = delta_z < -(STEP_Z + 1e-6)
+
+        if lethal_fall:
+            tipo = "CAÍDA MORTAL"
+        elif delta_z > 0:
             tipo = "SUBIDA"
         elif delta_z < 0:
             tipo = "BAJADA"
@@ -317,9 +325,26 @@ class IsometricJumpShadowDirWindow(arcade.Window):
             "z_start": z_start,
             "z_end": z_end,
             "amp": amp,
+            "lethal": lethal_fall,
         }
 
+
     def on_key_press(self, symbol: int, modifiers: int):
+        if self.game_over:
+            if symbol == arcade.key.R:
+                self.game_over = False
+                self.jump_data = None
+                self.gx = self.start_gx
+                self.gy = self.start_gy
+                self.z_ground = self.cell_elevation(self.gx, self.gy)
+                self.z_current = self.z_ground
+                self.last_dir = (-1, 0)
+                self.sync_orientation_texture()
+                self.sync_visuals()
+                self.rebuild_render_order()
+                self.status_msg = "Partida reiniciada: usa Q/A/O/P y ESPACIO."
+            return
+
         """Orienta/mueve con Q/A/O/P y salta con ESPACIO."""
         if symbol == arcade.key.SPACE:
             self.try_start_jump()
@@ -383,8 +408,17 @@ class IsometricJumpShadowDirWindow(arcade.Window):
             self.gy = float(jd["end_gy"])
             self.z_ground = jd["z_end"]
             self.z_current = jd["z_end"]
+            was_lethal = jd["lethal"]
             self.jump_data = None
-            self.status_msg = f"Aterrizaje en ({int(self.gx)}, {int(self.gy)}) | Z={int(self.z_current)}"
+
+            if was_lethal:
+                self.game_over = True
+                self.status_msg = (
+                    f"¡Has caído más de un nivel (Z={int(self.z_current)})! "
+                    "GAME OVER — Pulsa [R] para reiniciar."
+                )
+            else:
+                self.status_msg = f"Aterrizaje en ({int(self.gx)}, {int(self.gy)}) | Z={int(self.z_current)}"
 
         self.sync_visuals()
         self.rebuild_render_order()
