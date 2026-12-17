@@ -428,11 +428,11 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         self.floor_list.draw()
         self.render_order.draw()
 
+        text_color = arcade.color.SALMON if self.game_over else arcade.color.LIGHT_GRAY
         arcade.draw_text(
-            f"[Q/A/O/P] Orientar/Mover   [ESPACIO] Saltar   |   {self.status_msg}",
-            16, SCREEN_HEIGHT - 32, arcade.color.LIGHT_GRAY, 13
+        f"[Q/A/O/P] Orientar/Mover   [ESPACIO] Saltar   |   {self.status_msg}",
+        16, SCREEN_HEIGHT - 32, text_color, 13
         )
-
 
 def main():
     window = IsometricJumpShadowDirWindow()
