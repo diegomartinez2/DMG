@@ -280,15 +280,24 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         delta_z = z_end - z_start
 
         # Solo se permite subir como máximo un escalón (STEP_Z) por salto
+        if not (0 <= end_gx < GRID_SIZE and 0 <= end_gy < GRID_SIZE):
+            self.status_msg = "Fuera del tablero: no puedes saltar ahí."
+            return
+
+        z_start = self.cell_elevation(start_gx, start_gy)
+        z_end = self.cell_elevation(end_gx, end_gy)
+        delta_z = z_end - z_start
+
         if delta_z > STEP_Z + 1e-6:
             self.status_msg = (
                 f"Desnivel demasiado alto ({int(delta_z)} px > {int(STEP_Z)} px): "
                 "solo puedes subir una altura cada vez."
             )
             return
-        if not (0 <= end_gx < GRID_SIZE and 0 <= end_gy < GRID_SIZE):
-            self.status_msg = "Fuera del tablero: no puedes saltar ahí."
-            return
+
+        amp = JUMP_PEAK_EXTRA + max(0.0, delta_z)
+        lethal_fall = delta_z < -(STEP_Z + 1e-6)
+
 
         z_start = self.cell_elevation(start_gx, start_gy)
         z_end = self.cell_elevation(end_gx, end_gy)
@@ -296,9 +305,9 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         if z_end - z_start > MAX_STEP_UP:
             self.status_msg = "Demasiado alto para saltar de una vez."
             return
-        if z_end - z_start < -MAX_STEP_UP:
-            self.status_msg = "Demasiado alto para saltar de una vez."
-            return
+#        if z_end - z_start < -MAX_STEP_UP:
+#            self.status_msg = "Demasiado alto para saltar de una vez."
+#            return
 
         delta_z = z_end - z_start
         amp = JUMP_PEAK_EXTRA + max(0.0, delta_z)
