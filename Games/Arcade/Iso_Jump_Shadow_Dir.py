@@ -218,9 +218,15 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         self.shadow_sprite.scale = scale_factor
         self.shadow_sprite.alpha = int(max(65, 165 - air_height * 1.4))
 
-        sp_x, sp_y = self.grid_to_screen(self.gx, self.gy, z_height=self.z_current + 10.0)
-        self.sphere_sprite.center_x = sp_x
-        self.sphere_sprite.center_y = sp_y
+        if self.game_over:
+            sp_x, sp_y = self.grid_to_screen(self.gx, self.gy, z_height=self.z_current + 5.0)
+            self.sphere_sprite.center_x = sp_x
+            self.sphere_sprite.center_y = sp_y
+        else:
+            sp_x, sp_y = self.grid_to_screen(self.gx, self.gy, z_height=self.z_current + 10.0)
+            self.sphere_sprite.center_x = sp_x
+            self.sphere_sprite.center_y = sp_y
+
 
     def rebuild_render_order(self):
         """
@@ -342,6 +348,10 @@ class IsometricJumpShadowDirWindow(arcade.Window):
         if self.game_over:
             if symbol == arcade.key.R:
                 self.game_over = False
+                self.sphere_sprite.color = (255, 255, 255)
+                self.sphere_sprite.scale_x = 1.0
+                self.sphere_sprite.scale_y = 1.0
+
                 self.jump_data = None
                 self.gx = self.start_gx
                 self.gy = self.start_gy
@@ -422,6 +432,13 @@ class IsometricJumpShadowDirWindow(arcade.Window):
 
             if was_lethal:
                 self.game_over = True
+                # Efecto de impacto: aplastada contra el suelo y teñida
+                self.sphere_sprite.color = (110, 35, 45)
+                self.sphere_sprite.scale_x = 1.35
+                self.sphere_sprite.scale_y = 0.55
+                # Bajarla un poco en Y para que quede pegada a la cota de aterrizaje
+                _, sy = self.grid_to_screen(self.gx, self.gy, z_height=self.z_current + 5.0)
+                self.sphere_sprite.center_y = sy
                 self.status_msg = (
                     f"¡Has caído más de un nivel (Z={int(self.z_current)})! "
                     "GAME OVER — Pulsa [R] para reiniciar."
